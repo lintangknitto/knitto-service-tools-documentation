@@ -1,0 +1,35 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logoIcon {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.logo.small .logoIcon {
+  width: 24px;
+  height: 24px;
+}
+
+.logo.medium .logoIcon {
+  width: 32px;
+  height: 32px;
+}
+
+.logo.large .logoIcon {
+  width: 40px;
+  height: 40px;
+}
+
+.logoLabel {
+  font-weight: 600;
+  color: var(--ifm-color-content);
+}
+

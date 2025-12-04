@@ -1,0 +1,86 @@
+/**
+ * Any CSS included here will be global. The classic template
+ * bundles Infima by default. Infima is a CSS framework designed to
+ * work well for content-centric websites.
+ */
+
+/* You can override the default Infima variables here. */
+:root {
+  --ifm-color-primary: #2e8555;
+  --ifm-color-primary-dark: #29784c;
+  --ifm-color-primary-darker: #277148;
+  --ifm-color-primary-darkest: #205d3b;
+  --ifm-color-primary-light: #33925d;
+  --ifm-color-primary-lighter: #359962;
+  --ifm-color-primary-lightest: #3cad6e;
+  --ifm-code-font-size: 95%;
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+}
+
+/* For readability concerns, you should choose a lighter palette in dark mode. */
+[data-theme='dark'] {
+  --ifm-color-primary: #25c2a0;
+  --ifm-color-primary-dark: #21af90;
+  --ifm-color-primary-darker: #1fa588;
+  --ifm-color-primary-darkest: #1a8870;
+  --ifm-color-primary-light: #29d5b0;
+  --ifm-color-primary-lighter: #32d8b4;
+  --ifm-color-primary-lightest: #4fddbf;
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+}
+
+/* Styling dropdown navbar agar sama persis dengan sidebar documentation */
+.navbar__item--dropdown .dropdown__menu {
+  padding: 0.5rem 0;
+}
+
+/* Item pertama (Service header) - styling sama seperti category label di sidebar */
+.navbar__item--dropdown .dropdown__menu .dropdown__link:first-child {
+  font-weight: var(--ifm-font-weight-semibold);
+  font-size: var(--ifm-menu-font-size);
+  padding: var(--ifm-menu-link-padding-vertical) var(--ifm-menu-link-padding-horizontal);
+  color: var(--ifm-menu-color);
+  margin-bottom: 0.25rem;
+  border-bottom: 1px solid var(--ifm-color-emphasis-300);
+  padding-bottom: calc(var(--ifm-menu-link-padding-vertical) + 0.25rem);
+}
+
+.navbar__item--dropdown .dropdown__menu .dropdown__link:first-child:hover {
+  color: var(--ifm-menu-color-active);
+  background: var(--ifm-menu-color-background-active);
+}
+
+/* Sub-items - styling sama persis dengan menu__link di sidebar */
+.navbar__item--dropdown .dropdown__menu .dropdown__link:not(:first-child) {
+  font-size: var(--ifm-menu-font-size);
+  padding: var(--ifm-menu-link-padding-vertical) var(--ifm-menu-link-padding-horizontal);
+  padding-left: calc(var(--ifm-menu-link-padding-horizontal) * 1.5);
+  color: var(--ifm-menu-color);
+  font-weight: var(--ifm-font-weight-base);
+  border-radius: var(--ifm-menu-link-border-radius);
+  transition: background var(--ifm-transition-fast) var(--ifm-transition-timing-default);
+}
+
+.navbar__item--dropdown .dropdown__menu .dropdown__link:not(:first-child):hover {
+  background: var(--ifm-menu-color-background-hover);
+  color: var(--ifm-menu-color-active);
+}
+
+.navbar__item--dropdown .dropdown__menu .dropdown__link:not(:first-child).dropdown__link--active {
+  color: var(--ifm-menu-color-active);
+  background: var(--ifm-menu-color-background-active);
+}
+
+/* Dark mode styling */
+[data-theme='dark'] .navbar__item--dropdown .dropdown__menu .dropdown__link:first-child {
+  color: var(--ifm-menu-color);
+}
+
+[data-theme='dark'] .navbar__item--dropdown .dropdown__menu .dropdown__link:not(:first-child) {
+  color: var(--ifm-menu-color);
+}
+
+[data-theme='dark'] .navbar__item--dropdown .dropdown__menu .dropdown__link:not(:first-child):hover {
+  color: var(--ifm-menu-color-active);
+  background: var(--ifm-menu-color-background-hover);
+}

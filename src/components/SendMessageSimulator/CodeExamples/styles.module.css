@@ -1,0 +1,148 @@
+.container {
+  margin: 20px 0;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.chipContainer {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #e0e0e0;
+  flex-wrap: wrap;
+}
+
+.chip {
+  padding: 8px 16px;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  background: white;
+  color: #333;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chip:hover {
+  background: #f0f0f0;
+  border-color: var(--ifm-color-primary);
+}
+
+.chipActive {
+  background: var(--ifm-color-primary);
+  color: white;
+  border-color: var(--ifm-color-primary);
+}
+
+.chipActive:hover {
+  background: var(--ifm-color-primary-dark);
+}
+
+.codeBlock {
+  position: relative;
+  background: #1e1e1e;
+  padding: 16px;
+  overflow-x: auto;
+}
+
+[data-theme='light'] .codeBlock {
+  background: #f6f8fa;
+}
+
+[data-theme='dark'] .codeBlock {
+  background: #1e1e1e;
+}
+
+.code {
+  margin: 0;
+  font-family: 'Courier New', 'Consolas', 'Monaco', monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-x: auto;
+  padding: 0;
+  background: transparent !important;
+}
+
+.code code {
+  font-family: inherit;
+  display: block;
+  padding: 0;
+  background: transparent !important;
+}
+
+.code > code > div {
+  padding: 0;
+  margin: 0;
+}
+
+.copyButton {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--ifm-color-primary);
+  border-radius: 4px;
+  background: #2a2a2a;
+  color: var(--ifm-color-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.copyButton:hover {
+  background: var(--ifm-color-primary);
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(46, 133, 85, 0.3);
+}
+
+/* Dark mode support */
+[data-theme='dark'] .container {
+  border-color: #444;
+}
+
+[data-theme='dark'] .chipContainer {
+  background: #2a2a2a;
+  border-color: #444;
+}
+
+[data-theme='dark'] .chip {
+  background: #1e1e1e;
+  border-color: #555;
+  color: #e0e0e0;
+}
+
+[data-theme='dark'] .chip:hover {
+  background: #2a2a2a;
+  border-color: var(--ifm-color-primary);
+}
+
+[data-theme='dark'] .chipActive {
+  background: var(--ifm-color-primary);
+  color: white;
+  border-color: var(--ifm-color-primary);
+}
+
+[data-theme='dark'] .chipActive:hover {
+  background: var(--ifm-color-primary-dark);
+}
+
+[data-theme='dark'] .copyButton {
+  background: #1e1e1e;
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+}
+
+[data-theme='dark'] .copyButton:hover {
+  background: var(--ifm-color-primary);
+  color: white;
+  box-shadow: 0 2px 8px rgba(37, 194, 160, 0.3);
+}
+

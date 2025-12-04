@@ -1,0 +1,161 @@
+---
+sidebar_position: 2
+sidebar_id: knittoChatbotSidebar
+---
+
+import WebhookSessionSimulator from '@site/src/components/WebhookSessionSimulator';
+
+# Simulasi Webhook dan Session
+
+Panduan ini menjelaskan cara melakukan simulasi webhook dan session untuk Knitto Chatbot Service menggunakan tool interaktif di bawah ini.
+
+## Tool Simulasi Interaktif
+
+Gunakan tool di bawah ini untuk melakukan testing API Session dan Hook dengan berbagai konfigurasi. Tool ini mendukung:
+
+- ✅ Testing Session API dengan konfigurasi custom
+- ✅ Testing Hook API dengan pesan otomatis atau manual
+- ✅ Testing kombinasi Session dan Hook
+- ✅ Input pesan manual dengan custom field
+- ✅ Race condition testing dengan delay milisecond
+- ✅ Statistik real-time (success, failed, session value)
+
+<WebhookSessionSimulator />
+
+## Overview
+
+Webhook dan session adalah komponen penting dalam sistem chatbot. Webhook digunakan untuk menerima notifikasi dan event dari sistem, sementara session mengelola status percakapan pengguna.
+
+## Fitur Tool
+
+### 1. Konfigurasi Dasar
+- **Base URL API**: URL endpoint untuk API (default: `http://localhost:8005`)
+- **Room ID**: ID room yang akan digunakan untuk testing
+- **Jumlah Request**: Banyaknya request yang akan dikirim (1-10)
+- **Delay (ms)**: Delay antar request dalam milisecond untuk race condition testing
+- **Is New Session**: Flag untuk menentukan apakah ini session baru
+
+### 2. Input Pesan Manual
+Anda dapat mengirim pesan dengan input manual:
+- **From ID**: ID pengirim
+- **From Name**: Nama pengirim
+- **From Email**: Email pengirim
+- **Message Type**: Tipe pesan (text, image, file)
+- **Message Text**: Isi pesan yang ingin dikirim
+
+### 3. Mode Testing
+
+#### Test Session
+Menguji endpoint `/api/v1/chatbot-gateway/session` dengan konfigurasi yang ditentukan.
+
+#### Test Hook
+Menguji endpoint `/api/v1/chatbot-gateway/hook` dengan pesan otomatis atau manual.
+
+#### Test Both
+Menguji kombinasi Session dan Hook secara berurutan untuk setiap request.
+
+## API Endpoints
+
+### Session API
+
+**Endpoint**: `POST /api/v1/chatbot-gateway/session`
+
+**Request Body**:
+```json
+{
+  "payload": {
+    "room": {
+      "id": "231635081"
+    }
+  },
+  "is_new_session": true
+}
+```
+
+**Response**:
+```json
+{
+  "status": "success",
+  "data": {
+    "session_id": "session_123",
+    "room_id": "231635081"
+  }
+}
+```
+
+### Hook API
+
+**Endpoint**: `POST /api/v1/chatbot-gateway/hook`
+
+**Request Body**:
+```json
+{
+  "payload": {
+    "from": {
+      "id": 12345,
+      "name": "User",
+      "email": "user@example.com",
+      "avatar_url": ""
+    },
+    "message": {
+      "id": 1000,
+      "comment_before_id": 999,
+      "text": "Hello, this is a test message",
+      "type": "text",
+      "timestamp": "2024-01-01T00:00:00Z"
+    },
+    "room": {
+      "id": "231635081",
+      "name": "Room 231635081",
+      "type": "single",
+      "participants": [
+        {
+          "email": "user@example.com"
+        }
+      ]
+    },
+    "type": "message"
+  }
+}
+```
+
+**Response**:
+```json
+{
+  "status": "success",
+  "data": {
+    "resolve": true,
+    "message": "Message processed successfully"
+  }
+}
+```
+
+## Best Practices
+
+1. **Security**: Selalu gunakan HTTPS untuk production
+2. **Validation**: Validasi semua data yang diterima dari webhook
+3. **Error Handling**: Implementasikan error handling yang robust
+4. **Logging**: Log semua event webhook untuk debugging
+5. **Rate Limiting**: Perhatikan rate limits saat melakukan multiple requests
+
+## Troubleshooting
+
+### Webhook tidak menerima data
+- Periksa konfigurasi URL webhook
+- Verifikasi firewall dan network settings
+- Pastikan endpoint dapat diakses dari browser/network
+
+### Session tidak terbuat
+- Periksa authentication credentials
+- Verifikasi format request body
+- Cek log error untuk detail lebih lanjut
+
+### CORS Error
+- Pastikan server mengizinkan CORS dari domain dokumentasi
+- Periksa header CORS di response server
+
+### Request Timeout
+- Periksa koneksi network
+- Pastikan server sedang berjalan
+- Cek apakah URL base API sudah benar
+

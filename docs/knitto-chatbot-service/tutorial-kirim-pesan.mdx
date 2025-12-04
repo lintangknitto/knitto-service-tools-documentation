@@ -1,0 +1,654 @@
+---
+sidebar_position: 3
+sidebar_id: knittoChatbotSidebar
+---
+
+import SendMessageSimulator from '@site/src/components/SendMessageSimulator';
+import CodeExamples from '@site/src/components/SendMessageSimulator/CodeExamples';
+
+# Kirim Pesan Chatbot
+
+Panduan lengkap untuk mengirim pesan menggunakan API `/third-party/send-chatbot-message` dari Knitto Chatbot Service.
+
+## Tool Simulasi Interaktif
+
+Gunakan tool di bawah ini untuk melakukan testing API send message dengan berbagai jenis pesan. Tool ini mendukung:
+
+- ✅ Text Message
+- ✅ Interactive Message (dengan button dan sections)
+- ✅ Image Message
+- ✅ Video Message
+- ✅ Template Message
+- ✅ Template Paid Message
+- ✅ Document Message
+
+<SendMessageSimulator />
+
+## Overview
+
+API `/third-party/send-chatbot-message` memungkinkan Anda mengirim berbagai jenis pesan ke chatbot. API ini akan memvalidasi daftar pesan sebelum mengirimkannya. Jenis pesan yang tersedia adalah `text`, `interactive`, `image`, `video`, `template`, `template_paid`, dan `document`.
+
+## Endpoint
+
+```
+POST /third-party/send-chatbot-message
+```
+
+**Base URL Sandbox**: `https://api-chatbot-data.knitto.org`
+
+## Request Headers
+
+```http
+Content-Type: application/json
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
+
+## Request Body
+
+Body dari request harus berisi beberapa field berikut:
+
+- `idRoom` (number): ID Room Qiscus
+- `noHp` (string): Nomor telepon penerima (dengan awalan `62`)
+- `messages` (array): Array yang berisi objek pesan
+
+## Jenis Pesan
+
+### 1. Text Message
+
+Pesan teks sederhana.
+
+```json
+{
+  "idRoom": 123456,
+  "noHp": "6281234567890",
+  "messages": [
+    {
+      "type": "text",
+      "body": "Halo, bagaimana saya bisa membantu Anda hari ini?"
+    }
+  ]
+}
+```
+
+### 2. Interactive Message
+
+Pesan interaktif dengan button dan pilihan.
+
+```json
+{
+  "idRoom": 123456,
+  "noHp": "6281234567890",
+  "messages": [
+    {
+      "type": "interactive",
+      "body": "Silahkan pilih pilihan berikut:",
+      "action": {
+        "button": "Pilihan",
+        "sections": [
+          {
+            "title": "Pilihana",
+            "rows": [
+              {
+                "id": 1,
+                "title": "1. Pilihan 1"
+              },
+              {
+                "id": 2,
+                "title": "2. Pilihan 2"
+              },
+              {
+                "id": 3,
+                "title": "3. Pilihan 3"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+### 3. Image Message
+
+Mengirim gambar dengan caption opsional.
+
+```json
+{
+  "idRoom": 123456,
+  "noHp": "6281234567890",
+  "messages": [
+    {
+      "type": "image",
+      "payload": {
+        "link": "https://example.com/image.jpg",
+        "caption": "Ini adalah gambar yang Anda minta"
+      }
+    }
+  ]
+}
+```
+
+**Catatan**: Field `caption` bersifat opsional (tidak mandatory).
+
+### 4. Video Message
+
+Mengirim video dengan caption opsional.
+
+```json
+{
+  "idRoom": 123456,
+  "noHp": "6281234567890",
+  "messages": [
+    {
+      "type": "video",
+      "payload": {
+        "link": "https://example.com/video.mp4",
+        "caption": "Tonton video ini"
+      }
+    }
+  ]
+}
+```
+
+**Catatan**: Field `caption` bersifat opsional (tidak mandatory).
+
+### 5. Template Message
+
+Mengirim pesan template dengan variabel. Template message memiliki parameter `message` yang akan mencoba mengirimkan message untuk pertama kali, tetapi ketika room expired maka akan menggunakan template berbayar.
+
+```json
+{
+  "idRoom": 123456,
+  "noHp": "6281234567890",
+  "messages": [
+    {
+      "type": "template",
+      "payload": {
+        "template_name": "pesan_gagal_edit_order",
+        "namespace": "45ed01d5_aec1_4c0f_a598_597572c4067c",
+        "language": "id",
+        "variables": [
+          "OH125678675",
+          "TEST TEMPLATE BERBAYAR CHATBOT DATA"
+        ],
+        "phone_numbers": [
+          "6281224837543"
+        ],
+        "hide_variables": "false",
+        "message": "Mohon maaf Kak, proses edit untuk No Order OH10 gagal dilakukan karena Alasan 🙏"
+      }
+    }
+  ]
+}
+```
+
+**Cara Kerja Template Message:**
+- Sistem akan mencoba mengirim `message` terlebih dahulu
+- Jika room masih aktif, pesan akan dikirim sebagai pesan biasa
+- Jika room sudah expired, sistem akan otomatis menggunakan template berbayar (template message) sebagai fallback
+
+**Catatan**: Field `message` bersifat wajib (mandatory) untuk template message.
+
+### 6. Template Paid Message
+
+Mengirim pesan template berbayar dengan variabel. Berbeda dengan template message, template paid tidak peduli kondisi room dan akan langsung menggunakan template berbayar.
+
+```json
+{
+  "idRoom": 123456,
+  "noHp": "6281234567890",
+  "messages": [
+    {
+      "type": "template_paid",
+      "payload": {
+        "template_name": "pesan_gagal_edit_order",
+        "namespace": "45ed01d5_aec1_4c0f_a598_597572c4067c",
+        "language": "id",
+        "variables": [
+          "OH125678675",
+          "TEST TEMPLATE BERBAYAR CHATBOT DATA"
+        ],
+        "phone_numbers": [
+          "6281224837543"
+        ],
+        "hide_variables": "false"
+      }
+    }
+  ]
+}
+```
+
+**Cara Kerja Template Paid Message:**
+- Sistem akan langsung menggunakan template berbayar tanpa mencoba mengirim message biasa terlebih dahulu
+- Tidak peduli kondisi room (aktif atau expired), template berbayar akan langsung digunakan
+- Tidak memerlukan parameter `message` karena langsung menggunakan template berbayar
+
+**Perbedaan Template vs Template Paid:**
+
+| Fitur | Template | Template Paid |
+|-------|----------|---------------|
+| Parameter `message` | ✅ Wajib | ❌ Tidak ada |
+| Perilaku saat room aktif | Mengirim message biasa | Langsung template berbayar |
+| Perilaku saat room expired | Fallback ke template berbayar | Langsung template berbayar |
+| Use case | Ketika ingin menghemat biaya (coba gratis dulu) | Ketika ingin langsung menggunakan template berbayar |
+
+### 7. Document Message
+
+Mengirim dokumen dengan caption dan filename opsional.
+
+```json
+{
+  "idRoom": 123456,
+  "noHp": "6281234567890",
+  "messages": [
+    {
+      "type": "document",
+      "payload": {
+        "link": "https://example.com/document.pdf",
+        "caption": "Ini adalah dokumen Anda",
+        "filename": "document.pdf"
+      }
+    }
+  ]
+}
+```
+
+**Catatan**: Field `caption` dan `filename` bersifat opsional (tidak mandatory).
+
+## Contoh Request Lengkap
+
+Berikut adalah contoh request body yang menggabungkan beberapa jenis pesan:
+
+```json
+{
+  "idRoom": 123456,
+  "noHp": "6281234567890",
+  "messages": [
+    {
+      "type": "text",
+      "body": "Halo, bagaimana saya bisa membantu Anda hari ini?"
+    },
+    {
+      "type": "interactive",
+      "body": "Silahkan pilih pilihan berikut:",
+      "action": {
+        "button": "Pilihan",
+        "sections": [
+          {
+            "title": "Pilihana",
+            "rows": [
+              {
+                "id": 1,
+                "title": "1. Pilihan 1"
+              },
+              {
+                "id": 2,
+                "title": "2. Pilihan 2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "image",
+      "payload": {
+        "link": "https://example.com/image.jpg",
+        "caption": "Ini adalah gambar"
+      }
+    }
+  ]
+}
+```
+
+## Contoh dengan cURL
+
+```bash
+curl -X POST https://api-chatbot-data.knitto.org/third-party/send-chatbot-message \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -d '{
+    "idRoom": 123456,
+    "noHp": "6281234567890",
+    "messages": [
+      {
+        "type": "text",
+        "body": "Halo, bagaimana saya bisa membantu Anda hari ini?"
+      }
+    ]
+  }'
+```
+
+## Response
+
+API mengembalikan response dengan struktur yang konsisten. Response body selalu memiliki struktur `{status, data, duration}`, dimana `data` berisi `{message, result}`.
+
+### Success Response (HTTP 200)
+
+```json
+{
+  "status": 200,
+  "data": {
+    "message": "Pesan berhasil dikirimkan ke chatbot",
+    "result": null
+  },
+  "duration": "54ms"
+}
+```
+
+## Error Handling
+
+Semua error response menggunakan struktur yang sama dengan success response `{status, data, duration}`, hanya status code HTTP yang berbeda untuk membedakan jenis error.
+
+### Common Error Responses
+
+#### 401 Unauthorized
+**Status Code**: `401`
+
+```json
+{
+  "status": 401,
+  "data": {
+    "message": "Unauthorized",
+    "result": "Invalid Token or expired token."
+  },
+  "duration": "47ms"
+}
+```
+
+#### 400 Bad Request
+**Status Code**: `400`
+
+```json
+{
+  "status": 400,
+  "data": {
+    "message": "Bad Request",
+    "result": null
+  },
+  "duration": "32ms"
+}
+```
+
+#### 422 Validation Error
+**Status Code**: `422`
+
+```json
+{
+  "status": 422,
+  "data": {
+    "message": "Validation Error",
+    "result": null
+  },
+  "duration": "28ms"
+}
+```
+
+#### 500 Internal Server Error
+**Status Code**: `500`
+
+```json
+{
+  "status": 500,
+  "data": {
+    "message": "Internal server error",
+    "result": null
+  },
+  "duration": "120ms"
+}
+```
+
+**Catatan**: Semua response (success dan error) mengikuti pola yang sama `{status, data, duration}`. Perbedaan hanya pada:
+- Status code HTTP (200 untuk success, 401, 400, 422, 500, dll untuk error)
+- Isi dari field `data.message` yang menjelaskan hasil atau jenis error
+- Field `data.result` bisa berisi detail tambahan atau `null`
+
+## Best Practices
+
+1. **Validasi Input**: Pastikan semua field yang diperlukan sudah terisi sebelum mengirim request
+2. **Access Token**: Simpan access token dengan aman dan jangan hardcode di client-side
+3. **Nomor HP**: Pastikan nomor HP menggunakan format yang benar dengan awalan `62`
+4. **ID Room**: Pastikan ID Room valid dan terdaftar di sistem
+5. **Message Validation**: API akan memvalidasi daftar pesan sebelum mengirim, pastikan format pesan sesuai dengan jenis yang dipilih
+6. **Error Handling**: Implementasikan error handling yang baik untuk menangani berbagai jenis error
+7. **Rate Limiting**: Perhatikan rate limits yang berlaku untuk API
+
+## Code Examples
+
+<CodeExamples examples={[
+  {
+    language: 'javascript',
+    label: 'Node JS (Javascript)',
+    code: `async function sendChatbotMessage(accessToken, idRoom, noHp, messages) {
+  try {
+    const response = await fetch('https://api-chatbot-data.knitto.org/third-party/send-chatbot-message', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': \`Bearer \${accessToken}\`
+      },
+      body: JSON.stringify({
+        idRoom: idRoom,
+        noHp: noHp,
+        messages: messages
+      })
+    });
+    
+    if (!response.ok) {
+      throw new Error(\`HTTP error! status: \${response.status}\`);
+    }
+    
+    return await response.json();
+  } catch (error) {
+    console.error('Error:', error);
+    throw error;
+  }
+}
+
+// Contoh penggunaan
+const messages = [
+  {
+    type: 'text',
+    body: 'Halo, bagaimana saya bisa membantu Anda hari ini?'
+  }
+];
+
+try {
+  const result = await sendChatbotMessage('YOUR_ACCESS_TOKEN', 123456, '6281234567890', messages);
+  console.log('Success:', result);
+} catch (error) {
+  console.error('Error:', error);
+}`
+  },
+  {
+    language: 'typescript',
+    label: 'Node JS (Typescript)',
+    code: `interface Message {
+  type: 'text' | 'interactive' | 'image' | 'video' | 'template' | 'template_paid' | 'document';
+  body?: string;
+  payload?: any;
+  action?: any;
+}
+
+interface SendMessageResponse {
+  status: number;
+  data: {
+    message: string;
+    result: any;
+  };
+  duration: string;
+}
+
+async function sendChatbotMessage(
+  accessToken: string,
+  idRoom: number,
+  noHp: string,
+  messages: Message[]
+): Promise<SendMessageResponse> {
+  try {
+    const response = await fetch('https://api-chatbot-data.knitto.org/third-party/send-chatbot-message', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': \`Bearer \${accessToken}\`
+      },
+      body: JSON.stringify({
+        idRoom: idRoom,
+        noHp: noHp,
+        messages: messages
+      })
+    });
+    
+    if (!response.ok) {
+      throw new Error(\`HTTP error! status: \${response.status}\`);
+    }
+    
+    return await response.json();
+  } catch (error) {
+    console.error('Error:', error);
+    throw error;
+  }
+}
+
+// Contoh penggunaan
+const messages: Message[] = [
+  {
+    type: 'text',
+    body: 'Halo, bagaimana saya bisa membantu Anda hari ini?'
+  }
+];
+
+try {
+  const result = await sendChatbotMessage('YOUR_ACCESS_TOKEN', 123456, '6281234567890', messages);
+  console.log('Success:', result);
+} catch (error) {
+  console.error('Error:', error);
+}`
+  },
+  {
+    language: 'delphi',
+    label: 'Delphi',
+    code: `uses
+  System.Net.HttpClient,
+  System.Net.URLClient,
+  System.NetConsts,
+  System.JSON,
+  System.SysUtils;
+
+function SendChatbotMessage(
+  AccessToken: string;
+  IdRoom: Integer;
+  NoHp: string;
+  Messages: TJSONArray
+): string;
+var
+  HTTPClient: THTTPClient;
+  RequestBody: TStringStream;
+  Response: IHTTPResponse;
+  JSONRequest: TJSONObject;
+begin
+  HTTPClient := THTTPClient.Create;
+  try
+    HTTPClient.CustomHeaders['Content-Type'] := 'application/json';
+    HTTPClient.CustomHeaders['Authorization'] := 'Bearer ' + AccessToken;
+    
+    JSONRequest := TJSONObject.Create;
+    try
+      JSONRequest.AddPair('idRoom', TJSONNumber.Create(IdRoom));
+      JSONRequest.AddPair('noHp', NoHp);
+      JSONRequest.AddPair('messages', Messages);
+      
+      RequestBody := TStringStream.Create(JSONRequest.ToString);
+      try
+        Response := HTTPClient.Post(
+          'https://api-chatbot-data.knitto.org/third-party/send-chatbot-message',
+          RequestBody
+        );
+        Result := Response.ContentAsString;
+      finally
+        RequestBody.Free;
+      end;
+    finally
+      JSONRequest.Free;
+    end;
+  finally
+    HTTPClient.Free;
+  end;
+end;
+
+// Contoh penggunaan
+var
+  Messages: TJSONArray;
+  Message: TJSONObject;
+  Result: string;
+begin
+  Messages := TJSONArray.Create;
+  try
+    Message := TJSONObject.Create;
+    Message.AddPair('type', 'text');
+    Message.AddPair('body', 'Halo, bagaimana saya bisa membantu Anda hari ini?');
+    Messages.AddElement(Message);
+    
+    Result := SendChatbotMessage(
+      'YOUR_ACCESS_TOKEN',
+      123456,
+      '6281234567890',
+      Messages
+    );
+    WriteLn('Success: ', Result);
+  finally
+    Messages.Free;
+  end;
+end;`
+  },
+  {
+    language: 'python',
+    label: 'Python',
+    code: `import requests
+from typing import List, Dict, Any
+
+def send_chatbot_message(
+    access_token: str,
+    id_room: int,
+    no_hp: str,
+    messages: List[Dict[str, Any]]
+) -> Dict[str, Any]:
+    url = 'https://api-chatbot-data.knitto.org/third-party/send-chatbot-message'
+    headers = {
+        'Content-Type': 'application/json',
+        'Authorization': f'Bearer {access_token}'
+    }
+    data = {
+        'idRoom': id_room,
+        'noHp': no_hp,
+        'messages': messages
+    }
+    
+    response = requests.post(url, json=data, headers=headers)
+    response.raise_for_status()
+    return response.json()
+
+# Contoh penggunaan
+messages = [
+    {
+        'type': 'text',
+        'body': 'Halo, bagaimana saya bisa membantu Anda hari ini?'
+    }
+]
+
+result = send_chatbot_message(
+    'YOUR_ACCESS_TOKEN',
+    123456,
+    '6281234567890',
+    messages
+)
+print('Success:', result)`
+  }
+]} />
+
+## Next Steps
+
+- Pelajari lebih lanjut tentang [Simulasi Webhook dan Session](./simulasi-webhook-session)
+- Lihat [API Documentation](http://192.168.20.15:7505/r/yvsPG2nMBQd2) untuk detail lengkap
+
